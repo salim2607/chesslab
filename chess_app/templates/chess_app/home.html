@@ -1,0 +1,147 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Accueil - ChessLab{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1><i class="fas fa-chess-board"></i> ChessLab</h1>
+        <p class="lead">Plateforme d'échecs avec analyse et historique</p>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h4>{{ total_games }}</h4>
+                        <p>Parties jouées</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Actions rapides</h5>
+                        <a href="{% url 'chess_app:play' %}" class="btn btn-success">
+                            <i class="fas fa-play"></i> Nouvelle partie
+                        </a>
+                        <a href="{% url 'chess_app:analyze' %}" class="btn btn-info">
+                            <i class="fas fa-chart-line"></i> Analyser une position
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'chess_app:favorites' %}" class="btn btn-warning">
+                            <i class="fas fa-star"></i> Mes favoris
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Dernières parties</h3>
+        {% if games %}
+            {% for game in games %}
+            <div class="card game-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">
+                                Partie #{{ game.id }}
+                                <span class="badge bg-{% if game.status == 'ongoing' %}warning{% elif game.status == 'white_win' %}success{% elif game.status == 'black_win' %}dark{% else %}secondary{% endif %}">
+                                    {{ game.get_status_display }}
+                                </span>
+                            </h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Créée le {{ game.created_at|date:"d/m/Y H:i" }}
+                                    {% if game.player %}
+                                        par {{ game.player.username }}
+                                    {% endif %}
+                                    • Difficulté: {{ game.difficulty }}/20
+                                </small>
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{% url 'chess_app:game_detail' game.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i> Voir
+                            </a>
+                            {% if user.is_authenticated %}
+                            <button class="btn favorite-btn" data-game-id="{{ game.id }}" title="{% if game.is_favorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+                                <i class="fas fa-star{% if not game.is_favorite %}-o{% endif %} {% if game.is_favorite %}text-warning{% else %}text-secondary{% endif %}"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Aucune partie n'a été jouée pour le moment.
+                <a href="{% url 'chess_app:play' %}" class="alert-link">Commencer une partie</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> À propos de ChessLab</h5>
+            </div>
+            <div class="card-body">
+                <p>ChessLab est une application Django complète pour jouer aux échecs contre Stockfish.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-robot text-primary"></i> Jouez contre l'IA Stockfish</li>
+                    <li><i class="fas fa-search text-success"></i> Analysez vos positions</li>
+                    <li><i class="fas fa-history text-info"></i> Consultez l'historique</li>
+                    <li><i class="fas fa-star text-warning"></i> Gestion des favoris</li>
+                    <li><i class="fas fa-code text-secondary"></i> API REST complète</li>
+                </ul>
+                {% if not user.is_authenticated %}
+                <div class="alert alert-warning">
+                    <small>
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Connectez-vous pour sauvegarder vos parties et utiliser les favoris.
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.favorite-btn').click(function() {
+        const gameId = $(this).data('game-id');
+        const button = $(this);
+        const icon = button.find('i');
+        
+        $.ajax({
+            url: "{% url 'chess_app:toggle_favorite' %}",
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            data: JSON.stringify({ game_id: gameId }),
+            success: function(response) {
+                if (response.success) {
+                    if (response.is_favorite) {
+                        icon.removeClass('fa-star-o text-secondary').addClass('fa-star text-warning');
+                        button.attr('title', 'Retirer des favoris');
+                    } else {
+                        icon.removeClass('fa-star text-warning').addClass('fa-star-o text-secondary');
+                        button.attr('title', 'Ajouter aux favoris');
+                    }
+                }
+            },
+            error: function(xhr) {
+                alert('Erreur: ' + (xhr.responseJSON.error || 'Action impossible'));
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

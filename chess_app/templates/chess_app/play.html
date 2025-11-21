@@ -1,0 +1,91 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Jouer - ChessLab{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1><i class="fas fa-play"></i> Jouer contre Stockfish</h1>
+        <p class="lead">Affrontez le puissant moteur d'échecs Stockfish</p>
+        
+        <div class="card mb-3">
+            <div class="card-body text-center">
+                <div id="chessboard" style="width: 400px; margin: 0 auto;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-gamepad"></i> Contrôles de jeu</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="difficulty" class="form-label">Niveau de difficulté</label>
+                        <select id="difficulty" class="form-select">
+                            <option value="5">Débutant (5)</option>
+                            <option value="10" selected>Intermédiaire (10)</option>
+                            <option value="15">Avancé (15)</option>
+                            <option value="20">Expert (20)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Actions</label>
+                        <div class="d-grid gap-2">
+                            <button id="newGameBtn" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Nouvelle partie
+                            </button>
+                            <button id="resignBtn" class="btn btn-danger" disabled>
+                                <i class="fas fa-flag"></i> Abandonner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="gameInfo" class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Cliquez sur "Nouvelle partie" pour commencer
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Historique des coups</h5>
+            </div>
+            <div class="card-body">
+                <div id="moveHistory" class="move-history">
+                    <p class="text-muted text-center">Aucun coup joué</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chess"></i> Statut de la partie</h5>
+            </div>
+            <div class="card-body">
+                <div id="gameStatus">
+                    <p class="text-muted">En attente du début de partie...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Scripts temporaires - seront implémentés plus tard
+$(document).ready(function() {
+    $('#newGameBtn').click(function() {
+        alert('Fonctionnalité de nouvelle partie sera disponible dans l\'étape suivante');
+    });
+    
+    $('#resignBtn').click(function() {
+        alert('Fonctionnalité d\'abandon sera disponible dans l\'étape suivante');
+    });
+});
+</script>
+{% endblock %}

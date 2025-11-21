@@ -1,0 +1,140 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Partie #{{ game.id }} - ChessLab{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1>
+                <i class="fas fa-chess-board"></i> Partie #{{ game.id }}
+                <span class="badge bg-{% if game.status == 'ongoing' %}warning{% elif game.status == 'white_win' %}success{% elif game.status == 'black_win' %}dark{% else %}secondary{% endif %}">
+                    {{ game.get_status_display }}
+                </span>
+            </h1>
+            <div>
+                {% if user.is_authenticated %}
+                <button class="btn favorite-btn {% if is_favorite %}btn-warning{% else %}btn-outline-warning{% endif %}" 
+                        data-game-id="{{ game.id }}">
+                    <i class="fas fa-star{% if not is_favorite %}-o{% endif %}"></i>
+                    {% if is_favorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><i class="fas fa-chess-board"></i> Position actuelle</h5>
+                <div class="text-center">
+                    <div style="width: 400px; height: 400px; border: 2px solid #333; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                        <p class="text-muted">Échiquier - À implémenter</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Informations de la partie</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Joueur:</strong> {{ game.player.username|default:"Anonyme" }}</p>
+                        <p><strong>Statut:</strong> {{ game.get_status_display }}</p>
+                        <p><strong>Difficulté:</strong> {{ game.difficulty }}/20</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Créée le:</strong> {{ game.created_at|date:"d/m/Y H:i" }}</p>
+                        <p><strong>Dernière modification:</strong> {{ game.updated_at|date:"d/m/Y H:i" }}</p>
+                        <p><strong>Nombre de coups:</strong> {{ moves|length }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-list-ol"></i> Historique des coups</h5>
+            </div>
+            <div class="card-body">
+                {% if moves %}
+                    <div class="move-history">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Blancs</th>
+                                    <th>Noirs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for move_pair in move_pairs %}
+                                <tr>
+                                    <td><strong>{{ forloop.counter }}</strong></td>
+                                    <td>{{ move_pair.white.san|default:"-" }}</td>
+                                    <td>{{ move_pair.black.san|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Aucun coup joué dans cette partie.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-share-alt"></i> Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'chess_app:play' %}" class="btn btn-success">
+                        <i class="fas fa-play"></i> Nouvelle partie
+                    </a>
+                    <a href="{% url 'chess_app:home' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.favorite-btn').click(function() {
+        const gameId = $(this).data('game-id');
+        const button = $(this);
+        
+        $.ajax({
+            url: "{% url 'chess_app:toggle_favorite' %}",
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            data: JSON.stringify({ game_id: gameId }),
+            success: function(response) {
+                if (response.success) {
+                    if (response.is_favorite) {
+                        button.removeClass('btn-outline-warning').addClass('btn-warning');
+                        button.html('<i class="fas fa-star"></i> Retirer des favoris');
+                    } else {
+                        button.removeClass('btn-warning').addClass('btn-outline-warning');
+                        button.html('<i class="fas fa-star-o"></i> Ajouter aux favoris');
+                    }
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
